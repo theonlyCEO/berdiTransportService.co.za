@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BTS Helpdesk – Quote Management Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    /* Copy all styles from your helpdesk dashboard here */
+    /* (Keeping concise - same as previous helpdesk styles) */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Barlow', sans-serif; background: #f0f2f5; color: #1a2a44; }
+    .helpdesk-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .helpdesk-header { background: linear-gradient(135deg, #1a3c6e 0%, #0f2b4f 100%); border-radius: 16px; padding: 24px 32px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .header-title h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.8rem; font-weight: 800; color: #fff; letter-spacing: 1px; }
+    .header-title p { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 4px; }
+    .header-stats { display: flex; gap: 24px; }
+    .stat-badge { text-align: center; background: rgba(255,255,255,0.15); padding: 12px 20px; border-radius: 12px; backdrop-filter: blur(4px); }
+    .stat-number { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 800; color: #cc1f1f; line-height: 1; }
+    .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 1px; }
+    .controls-bar { background: white; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .search-box { display: flex; align-items: center; gap: 8px; background: #f0f2f5; padding: 8px 16px; border-radius: 40px; flex: 1; max-width: 300px; }
+    .search-box svg { width: 18px; height: 18px; fill: #5a6a84; }
+    .search-box input { border: none; background: transparent; outline: none; font-size: 0.85rem; width: 100%; font-family: 'Barlow', sans-serif; }
+    .filter-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filter-btn { padding: 8px 18px; border-radius: 40px; border: 1px solid #d4dee8; background: white; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Barlow', sans-serif; }
+    .filter-btn.active { background: #1a3c6e; color: white; border-color: #1a3c6e; }
+    .filter-btn:hover:not(.active) { background: #eef2f7; }
+    .export-btn { background: #cc1f1f; color: white; border: none; padding: 8px 20px; border-radius: 40px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s; }
+    .export-btn:hover { background: #a0182f; }
+    .submissions-table-wrapper { background: white; border-radius: 16px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .submissions-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    .submissions-table th { text-align: left; padding: 18px 16px; background: #f8f9fc; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5a6a84; border-bottom: 1px solid #eef2f7; }
+    .submissions-table td { padding: 16px; border-bottom: 1px solid #eef2f7; font-size: 0.85rem; vertical-align: middle; }
+    .submissions-table tr:hover { background: #fef9f0; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+    .status-new { background: #fff3e0; color: #e67e22; }
+    .status-contacted { background: #e3f2fd; color: #1a3c6e; }
+    .status-completed { background: #e8f5e9; color: #2e7d32; }
+    .action-buttons { display: flex; gap: 8px; }
+    .action-btn { background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 6px; transition: background 0.2s; display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 600; }
+    .action-btn.view { color: #1a3c6e; }
+    .action-btn.view:hover { background: #eef2f7; }
+    .action-btn.contact { color: #25d366; }
+    .action-btn.contact:hover { background: #e8f5e9; }
+    .action-btn.delete { color: #cc1f1f; }
+    .action-btn.delete:hover { background: #fee; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal-content { background: white; border-radius: 20px; max-width: 550px; width: 90%; max-height: 85vh; overflow-y: auto; animation: modalFadeIn 0.3s ease; }
+    @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid #eef2f7; display: flex; justify-content: space-between; align-items: center; background: #1a3c6e; color: white; border-radius: 20px 20px 0 0; }
+    .modal-header h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .close-modal { background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: white; }
+    .modal-body { padding: 24px; }
+    .detail-row { display: flex; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #eef2f7; }
+    .detail-label { width: 120px; font-weight: 700; color: #1a3c6e; flex-shrink: 0; }
+    .detail-value { flex: 1; color: #1a2a44; word-break: break-word; }
+    .modal-status-select { padding: 6px 12px; border-radius: 20px; border: 1px solid #d4dee8; font-size: 0.8rem; font-family: 'Barlow', sans-serif; }
+    .save-status-btn { background: #1a3c6e; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; margin-left: 10px; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #5a6a84; }
+    .empty-state svg { width: 80px; height: 80px; fill: #d4dee8; margin-bottom: 16px; }
+    .toast { position: fixed; bottom: 30px; right: 30px; background: #1a3c6e; color: white; padding: 12px 24px; border-radius: 8px; font-size: 0.85rem; z-index: 2100; transform: translateX(400px); transition: transform 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .toast.show { transform: translateX(0); }
+    @media (max-width: 768px) { .helpdesk-container { padding: 12px; } .helpdesk-header { flex-direction: column; align-items: flex-start; } .controls-bar { flex-direction: column; align-items: stretch; } .search-box { max-width: none; } }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="helpdesk-container">
+  <div class="helpdesk-header">
+    <div class="header-title"><h1>📋 BTS Helpdesk Dashboard</h1><p>Manage and track all quote requests from your website</p></div>
+    <div class="header-stats">
+      <div class="stat-badge"><div class="stat-number" id="totalCount">0</div><div class="stat-label">Total Requests</div></div>
+      <div class="stat-badge"><div class="stat-number" id="newCount">0</div><div class="stat-label">New</div></div>
+      <div class="stat-badge"><div class="stat-number" id="contactedCount">0</div><div class="stat-label">Contacted</div></div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="search-box"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" id="searchInput" placeholder="Search by name, email, or company..."></div>
+    <div class="filter-buttons"><button class="filter-btn active" data-filter="all">All</button><button class="filter-btn" data-filter="new">New</button><button class="filter-btn" data-filter="contacted">Contacted</button><button class="filter-btn" data-filter="completed">Completed</button></div>
+    <button class="export-btn" id="exportBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Export CSV</button>
+  </div>
+
+  <div class="submissions-table-wrapper">
+    <table class="submissions-table" id="submissionsTable">
+      <thead><tr><th>Date</th><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Cargo Type</th><th>Destination</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="tableBody"><tr class="empty-state-row"><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg><p>Loading quotes from database...</p></div></td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="detailModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>Quote Request Details</h3><button class="close-modal" id="closeModalBtn">&times;</button></div><div class="modal-body" id="modalBody"></div></div></div>
+
+<script>
+  const API_URL = 'http://localhost:5000/api';
+  let submissions = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
+
+  function showToast(message, duration = 3000) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), duration);
+  }
+
+  async function fetchQuotes() {
+    try {
+      let url = `${API_URL}/quotes`;
+      const params = new URLSearchParams();
+      if (currentFilter !== 'all') params.append('status', currentFilter);
+      if (currentSearch) params.append('search', currentSearch);
+      if (params.toString()) url += `?${params.toString()}`;
+      
+      const response = await fetch(url);
+      const result = await response.json();
+      if (result.success) {
+        submissions = result.data;
+        renderTable();
+        await fetchStats();
+      } else {
+        showToast('Failed to load quotes', 3000);
+      }
+    } catch (error) {
+      console.error('Error fetching quotes:', error);
+      showToast('Error connecting to server. Make sure backend is running.', 4000);
+    }
+  }
+
+  async function fetchStats() {
+    try {
+      const response = await fetch(`${API_URL}/stats`);
+      const result = await response.json();
+      if (result.success) {
+        document.getElementById('totalCount').innerText = result.data.total;
+        document.getElementById('newCount').innerText = result.data.new;
+        document.getElementById('contactedCount').innerText = result.data.contacted;
+      }
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  }
+
+  function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function getStatusBadge(status) {
+    const statusMap = {
+      'new': '<span class="status-badge status-new">New</span>',
+      'contacted': '<span class="status-badge status-contacted">Contacted</span>',
+      'completed': '<span class="status-badge status-completed">Completed</span>'
+    };
+    return statusMap[status] || '<span class="status-badge status-new">New</span>';
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    if (submissions.length === 0) {
+      tbody.innerHTML = `<tr class="empty-state-row"><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg><p>No quote requests found.</p></div></td></tr>`;
+      return;
+    }
+    
+    tbody.innerHTML = submissions.map(sub => `
+      <tr data-id="${sub._id}">
+        <td>${formatDate(sub.createdAt)}</td>
+        <td><strong>${escapeHtml(sub.fullName)}</strong></td>
+        <td>${escapeHtml(sub.companyName) || '—'}</td>
+        <td>${escapeHtml(sub.email)}</td>
+        <td>${escapeHtml(sub.phone)}</td>
+        <td>${escapeHtml(sub.cargoType)}</td>
+        <td>${escapeHtml(sub.destination)}</td>
+        <td>${getStatusBadge(sub.status)}</td>
+        <td class="action-buttons">
+          <button class="action-btn view" data-id="${sub._id}" data-action="view">👁️ View</button>
+          <button class="action-btn contact" data-id="${sub._id}" data-action="contact">💬 Contact</button>
+          <button class="action-btn delete" data-id="${sub._id}" data-action="delete">🗑️ Delete</button>
+        </td>
+       `).join('');
+    
+    attachActionListeners();
+  }
+
+  function attachActionListeners() {
+    document.querySelectorAll('.action-btn.view').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); viewSubmission(btn.getAttribute('data-id')); }));
+    document.querySelectorAll('.action-btn.contact').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); contactSubmission(btn.getAttribute('data-id')); }));
+    document.querySelectorAll('.action-btn.delete').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); deleteSubmission(btn.getAttribute('data-id')); }));
+  }
+
+  function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+  async function viewSubmission(id) {
+    try {
+      const response = await fetch(`${API_URL}/quotes/${id}`);
+      const result = await response.json();
+      if (result.success) {
+        const sub = result.data;
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+          <div class="detail-row"><div class="detail-label">Full Name:</div><div class="detail-value">${escapeHtml(sub.fullName)}</div></div>
+          <div class="detail-row"><div class="detail-label">Company:</div><div class="detail-value">${escapeHtml(sub.companyName) || '—'}</div></div>
+          <div class="detail-row"><div class="detail-label">Email:</div><div class="detail-value">${escapeHtml(sub.email)}</div></div>
+          <div class="detail-row"><div class="detail-label">Phone:</div><div class="detail-value">${escapeHtml(sub.phone)}</div></div>
+          <div class="detail-row"><div class="detail-label">Cargo Type:</div><div class="detail-value">${escapeHtml(sub.cargoType)}</div></div>
+          <div class="detail-row"><div class="detail-label">Destination:</div><div class="detail-value">${escapeHtml(sub.destination)}</div></div>
+          <div class="detail-row"><div class="detail-label">Message:</div><div class="detail-value">${escapeHtml(sub.message) || '—'}</div></div>
+          <div class="detail-row"><div class="detail-label">Submitted:</div><div class="detail-value">${formatDate(sub.createdAt)}</div></div>
+          <div class="detail-row"><div class="detail-label">Status:</div><div class="detail-value">
+            <select id="modalStatusSelect" class="modal-status-select">
+              <option value="new" ${sub.status === 'new' ? 'selected' : ''}>New</option>
+              <option value="contacted" ${sub.status === 'contacted' ? 'selected' : ''}>Contacted</option>
+              <option value="completed" ${sub.status === 'completed' ? 'selected' : ''}>Completed</option>
+            </select>
+            <button id="saveStatusBtn" class="save-status-btn">Save</button>
+          </div></div>
+          <div class="detail-row"><div class="detail-label">Quick Actions:</div><div class="detail-value">
+            <a href="mailto:${escapeHtml(sub.email)}" style="color:#cc1f1f; text-decoration:none;">✉️ Send Email</a> &nbsp;|&nbsp;
+            <a href="https://wa.me/${sub.phone.replace(/[^0-9+]/g, '')}" target="_blank" style="color:#25d366; text-decoration:none;">💬 WhatsApp</a>
+          </div></div>
+        `;
+        document.getElementById('detailModal').classList.add('show');
+        document.getElementById('saveStatusBtn').addEventListener('click', async () => {
+          const newStatus = document.getElementById('modalStatusSelect').value;
+          const updateResponse = await fetch(`${API_URL}/quotes/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const updateResult = await updateResponse.json();
+          if (updateResult.success) {
+            showToast(`Status updated to ${newStatus.toUpperCase()}`, 2000);
+            fetchQuotes();
+            document.getElementById('detailModal').classList.remove('show');
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error viewing submission:', error);
+      showToast('Error loading details', 3000);
+    }
+  }
+
+  async function contactSubmission(id) {
+    try {
+      const response = await fetch(`${API_URL}/quotes/${id}`);
+      const result = await response.json();
+      if (result.success) {
+        const sub = result.data;
+        const phone = sub.phone.replace(/[^0-9+]/g, '');
+        const message = `Hello ${sub.fullName}, thank you for your quote request. We'll get back to you shortly.`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+        showToast(`Opening WhatsApp chat with ${sub.fullName}`, 2000);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  }
+
+  async function deleteSubmission(id) {
+    if (confirm('Are you sure you want to delete this quote request?')) {
+      try {
+        const response = await fetch(`${API_URL}/quotes/${id}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (result.success) {
+          showToast('Request deleted successfully', 2000);
+          fetchQuotes();
+        }
+      } catch (error) {
+        console.error('Error deleting:', error);
+        showToast('Error deleting request', 3000);
+      }
+    }
+  }
+
+  function exportToCSV() {
+    let dataToExport = [...submissions];
+    const headers = ['Date', 'Full Name', 'Company', 'Email', 'Phone', 'Cargo Type', 'Destination', 'Message', 'Status'];
+    const rows = dataToExport.map(s => [
+      formatDate(s.createdAt), s.fullName, s.companyName || '', s.email, s.phone, s.cargoType, s.destination, (s.message || '').replace(/,/g, ';'), s.status
+    ]);
+    const csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `bts_quotes_${new Date().toISOString().slice(0,19)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('CSV exported successfully', 2000);
+  }
+
+  document.getElementById('searchInput').addEventListener('input', (e) => { currentSearch = e.target.value; fetchQuotes(); });
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      fetchQuotes();
+    });
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+  document.getElementById('closeModalBtn').addEventListener('click', () => { document.getElementById('detailModal').classList.remove('show'); });
+  window.addEventListener('click', (e) => { const modal = document.getElementById('detailModal'); if (e.target === modal) modal.classList.remove('show'); });
+
+  fetchQuotes();
+  setTimeout(() => showToast('📋 Helpdesk ready! Connected to MongoDB.', 3000), 500);
+</script>
+</body>
+</html>

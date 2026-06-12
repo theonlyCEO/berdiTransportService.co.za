@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berdi Transport Services | SA to DRC Logistics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bts-red: #cc1f1f;
+      --bts-blue: #1a3c6e;
+      --bts-navy: #0f2b4f;
+      --bts-white: #ffffff;
+      --bts-light: #eef2f7;
+      --bts-mid: #d4dee8;
+      --bts-text: #1a2a44;
+            --bts-muted: #030303;
+
+      --border: #e0e0e0;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: #fff;
+      color: #222;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--bts-blue);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 1100;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    /* Scroll Animation */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── TOP BAR (BLUE) ── */
+    .topbar {
+      background: var(--bts-blue);
+      color: rgba(255,255,255,0.85);
+      font-size: 11.5px;
+      padding: 8px 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-left { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .topbar-left a, .topbar-right a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color .18s;
+    }
+    .topbar-left a:hover, .topbar-right a:hover { color: var(--bts-white); }
+    .topbar-right { display: flex; gap: 18px; align-items: center; }
+    .topbar-right .sep { color: rgba(255,255,255,0.4); }
+    .social-icons { display: flex; gap: 12px; align-items: center; }
+    .social-icons a svg { fill: rgba(255,255,255,0.75); transition: fill 0.2s; }
+    .social-icons a:hover svg { fill: var(--bts-white); }
+
+    /* Mobile Menu Button */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bts-blue);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      z-index: 1001;
+    }
+
+    /* ── NAVBAR (UPDATED TO MATCH ABOUT PAGE) ── */
+    nav {
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 44px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      gap: 20px;
+    }
+    .logo { 
+      display: flex; 
+      align-items: center; 
+      gap: 14px; 
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .logo-img {
+      display: block;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .logo-text-wrap { 
+      display: flex; 
+      flex-direction: column; 
+    }
+    .logo-text-wrap .brand {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: #111;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .logo-text-wrap .sub {
+      font-size: 9.5px;
+      color: #777;
+      letter-spacing: .3px;
+      margin-top: 2px;
+    }
+
+    .nav-links { 
+      display: flex; 
+      align-items: center; 
+      gap: 4px; 
+      margin-left: auto;
+    }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: #111;
+      text-decoration: none;
+      padding: 8px 16px;
+      transition: color .18s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--bts-red); }
+    .nav-links a.active { color: var(--bts-red); border-bottom: 2px solid var(--bts-red); }
+    .nav-links .drop::after { content: ' ▾'; font-size: 9px; }
+
+    .btn-quote {
+      background: var(--bts-red);
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .18s, transform 0.2s;
+      border-radius: 4px;
+    }
+    .btn-quote:hover { background: #a81818; transform: translateY(-2px); }
+    .btn-quote svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.5; }
+
+    /* BURGER MENU OVERLAY (SLIDE FROM LEFT) */
+    @media (max-width: 950px) {
+      .topbar { padding: 6px 16px; display: none; }
+      .btn-quote { display: none !important; }
+      
+      nav {
+        padding: 10px 20px;
+        gap: 12px;
+      }
+      .mobile-menu-btn {
+        display: block;
+        order: -1;
+        background: transparent;
+        color: var(--bts-blue);
+        border: 2px solid var(--bts-blue);
+        padding: 8px 14px;
+        font-weight: 700;
+      }
+      .mobile-menu-btn:hover {
+        background: var(--bts-blue);
+        color: #fff;
+      }
+      .nav-links {
+        display: none !important;
+      }
+      
+      .mobile-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 280px;
+        height: 100vh;
+        background: #ffffff;
+        z-index: 2000;
+        box-shadow: 4px 0 25px rgba(0,0,0,0.2);
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        display: flex;
+        flex-direction: column;
+        padding: 24px 20px 30px;
+        overflow-y: auto;
+      }
+      .mobile-drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--bts-mid);
+      }
+      .drawer-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .drawer-logo img {
+        width: 42px;
+        height: 42px;
+        border-radius: 6px;
+      }
+      .drawer-logo span {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--bts-blue);
+      }
+      .close-drawer {
+        background: transparent;
+        border: none;
+        font-size: 1.6rem;
+        cursor: pointer;
+        color: var(--bts-blue);
+        line-height: 1;
+        padding: 0 6px;
+      }
+      .drawer-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .drawer-nav a {
+        padding: 12px 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--bts-text);
+        border-bottom: 1px solid var(--bts-mid);
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .drawer-nav a.active {
+        color: var(--bts-red);
+        border-left: 3px solid var(--bts-red);
+        padding-left: 12px;
+        background: rgba(204,31,31,0.05);
+      }
+      .drawer-nav a:hover { color: var(--bts-red); padding-left: 12px; background: rgba(26,60,110,0.03); }
+      .drawer-quote {
+        margin-top: 24px;
+        background: var(--bts-red);
+        text-align: center;
+        padding: 12px;
+        border-radius: 6px;
+        color: white !important;
+        font-weight: 700;
+        display: block;
+        text-decoration: none;
+      }
+      .drawer-footer {
+        margin-top: auto;
+        padding-top: 30px;
+        font-size: 0.7rem;
+        color: var(--bts-muted);
+        text-align: center;
+      }
+      .overlay-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.4);
+        z-index: 1999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s;
+      }
+      .overlay-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+      }
+      .logo-img {
+        width: 46px;
+        height: 46px;
+      }
+      .logo-text-wrap .brand { font-size: 12px; }
+      .logo-text-wrap .sub { font-size: 7.5px; }
+    }
+
+    @media (min-width: 951px) {
+      .mobile-drawer, .overlay-backdrop {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .logo-text-wrap .brand { font-size: 10px; }
+      .logo-text-wrap .sub { font-size: 6.5px; }
+      .logo-img { width: 40px; height: 40px; }
+      nav { padding: 8px 16px; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 560px;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right,
+          rgba(26, 60, 110, 0.94) 0%,
+          rgba(26, 60, 110, 0.85) 35%,
+          rgba(26, 60, 110, 0.45) 60%,
+          rgba(26, 60, 110, 0.15) 100%),
+        url('./images/hero.png') right center / cover no-repeat;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 52px 48px 100px 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-left { max-width: 650px; }
+
+    .hero-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.92;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero-heading .h-white {
+      display: block;
+      font-size: clamp(34px, 6.5vw, 64px);
+      color: #fff;
+    }
+    .hero-heading .h-red {
+      display: block;
+      font-size: clamp(44px, 6vw, 64px);
+      color: var(--bts-red);
+    }
+
+    .hero-sub {
+      font-size: 14.5px;
+      color: rgba(255,255,255,.85);
+      line-height: 1.65;
+      max-width: 500px;
+      margin-bottom: 28px;
+    }
+
+    .hero-checks {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .hcheck {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .hcheck:hover { transform: translateX(5px); }
+    .hcheck .icon {
+      width: 20px; height: 20px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hcheck .icon svg { width: 11px; height: 11px; stroke: #fff; stroke-width: 2.5; fill: none; }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hbtn-solid {
+      background: var(--bts-red);
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      transition: background .18s, transform 0.2s;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .hbtn-solid:hover { background: #a81818; transform: translateY(-2px); }
+    .hbtn-solid svg { width: 14px; height: 14px; stroke: currentColor; }
+    .hbtn-outline {
+      background: transparent;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      border: 2px solid rgba(255,255,255,.5);
+      padding: 14px 28px;
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      transition: all .18s;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .hbtn-outline:hover { border-color: #fff; background: rgba(255,255,255,.08); transform: translateY(-2px); }
+    .hbtn-outline svg { width: 14px; height: 14px; stroke: currentColor; }
+
+    /* ── MAP side ── */
+    .hero-map {
+      flex-shrink: 0;
+      width: 190px;
+      opacity: 0.95;
+    }
+    .hero-map svg { width: 100%; height: auto; }
+
+    /* ── STATS BAR: FLOATING OVER HERO ── */
+    .stats-float {
+      position: relative;
+      z-index: 10;
+      max-width: 1300px;
+      margin: -50px auto 0 auto;
+      padding: 0 40px;
+    }
+
+    .stats-container {
+      background: var(--bts-blue);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-radius: 16px;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .stat-card {
+      padding: 26px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      border-right: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .stat-card:last-child { border-right: none; }
+    .stat-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-3px); }
+
+    .sicon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sicon svg { width: 28px; height: 28px; }
+
+    .stext {}
+    .sname {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .sdesc {
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.45;
+    }
+
+    /* ── MAIN THREE-COLUMN GRID ── */
+    .bts-main {
+      display: grid;
+      grid-template-columns: 1fr 320px 340px;
+      gap: 0;
+      background: var(--bts-white);
+    }
+
+    /* SERVICES */
+    .services {
+      padding: 40px 32px 40px 40px;
+      border-right: 1px solid var(--bts-mid);
+    }
+
+    .section-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--bts-text);
+      margin-bottom: 28px;
+    }
+    .section-heading span { color: var(--bts-red); }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .service-card { 
+      display: flex; 
+      flex-direction: column; 
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .service-card:hover { transform: translateY(-5px); }
+
+    .service-img {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      border-radius: 4px;
+      background: var(--bts-mid);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-img.road   { background: linear-gradient(135deg, var(--bts-blue) 0%, var(--bts-red) 100%); }
+    .service-img.wh     { background: linear-gradient(135deg, #2a4a7a 0%, var(--bts-red) 100%); }
+    .service-img.cross  { background: linear-gradient(135deg, var(--bts-blue) 0%, #3a7a5a 100%); }
+    .service-img.cargo  { background: linear-gradient(135deg, #2a3a5a 0%, var(--bts-red) 100%); }
+
+    .service-icon {
+      position: absolute;
+      bottom: -14px; left: 14px;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--bts-blue);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .service-icon svg { width: 22px; height: 22px; fill: var(--bts-white); }
+
+    .service-img-wrap { position: relative; margin-bottom: 22px; }
+
+    .service-card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--bts-blue);
+      margin-bottom: 6px;
+    }
+
+    .service-card p {
+      font-size: .78rem;
+      color: var(--bts-muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .learn-more {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 10px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--bts-red);
+      text-decoration: none;
+      transition: gap .2s;
+    }
+    .learn-more:hover { gap: 9px; }
+    .learn-more svg { width: 14px; height: 14px; fill: var(--bts-red); }
+
+    /* NUMBERS */
+    .numbers {
+      padding: 40px 28px;
+      background: var(--bts-light);
+      border-right: 1px solid var(--bts-mid);
+    }
+
+    .stat-list { margin-top: 8px; display: flex; flex-direction: column; gap: 26px; }
+
+    .stat { 
+      display: flex; 
+      align-items: center; 
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .stat:hover { transform: translateX(8px); }
+
+    .stat-icon {
+      flex-shrink: 0;
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-icon svg { width: 36px; height: 36px; fill: var(--bts-red); }
+
+    .stat-val {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--bts-blue);
+      line-height: 1;
+    }
+    .stat-val sup { font-size: 1.1rem; vertical-align: super; }
+
+    .stat-label {
+      font-size: .78rem;
+      color: var(--bts-muted);
+      margin-top: 2px;
+    }
+
+    /* ROUTES */
+    .routes { padding: 40px 32px; }
+
+    .route-map {
+      margin-top: 18px;
+      background: var(--bts-light);
+      border-radius: 6px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .route-country {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--bts-blue);
+      margin-bottom: 6px;
+    }
+    .flag { font-size: 1.3rem; }
+
+    .route-line {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-left: 24px;
+      border-left: 2px dashed var(--bts-red);
+      padding-left: 16px;
+      margin-bottom: 14px;
+    }
+
+    .route-stop {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 0;
+      font-size: .8rem;
+      color: var(--bts-text);
+      font-weight: 600;
+      position: relative;
+      cursor: pointer;
+      transition: padding-left 0.2s;
+    }
+    .route-stop:hover { padding-left: 8px; color: var(--bts-red); }
+    .route-stop::before {
+      content: '';
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--bts-blue);
+      border: 2px solid var(--bts-white);
+      box-shadow: 0 0 0 2px var(--bts-blue);
+      flex-shrink: 0;
+      position: absolute;
+      left: -22px;
+    }
+
+    .route-dest-country {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--bts-blue);
+      margin-left: 24px;
+    }
+
+    .btn-routes {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 22px;
+      padding: 11px 22px;
+      background: var(--bts-blue);
+      color: var(--bts-white);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 3px;
+      transition: background .2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .btn-routes:hover { background: var(--bts-red); transform: translateX(5px); }
+    .btn-routes svg { width: 16px; height: 16px; fill: var(--bts-white); }
+
+    /* FOOTER STRIP */
+    .bts-footer {
+      display: flex;
+      align-items: stretch;
+      background: var(--bts-blue);
+      color: var(--bts-white);
+    }
+
+    .footer-tagline {
+      flex: 1;
+      padding: 32px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .footer-tagline::before {
+      content: '\201C';
+      position: absolute;
+      top: 14px; left: 16px;
+      font-family: Georgia, serif;
+      font-size: 5rem;
+      line-height: 1;
+      color: var(--bts-red);
+      opacity: .9;
+    }
+
+    .footer-tagline h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-left: 48px;
+      margin-bottom: 4px;
+    }
+
+    .footer-tagline p {
+      font-size: .85rem;
+      color: rgba(255,255,255,.65);
+      margin-left: 48px;
+    }
+
+    .footer-cta {
+      background: var(--bts-red);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 280px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .footer-cta:hover { background: #a0182f; }
+    .footer-cta svg { width: 36px; height: 36px; fill: var(--bts-white); flex-shrink: 0; }
+
+    .footer-cta-text { display: flex; flex-direction: column; }
+
+    .footer-cta-text span {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+
+    .footer-cta-text strong {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .stats-container { grid-template-columns: repeat(2, 1fr); }
+      .stat-card { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .stats-float { margin-top: -30px; padding: 0 20px; }
+      .hero-inner { padding: 40px 30px 80px 30px; }
+      .hero-map { display: none; }
+      .bts-main { grid-template-columns: 1fr 1fr; }
+      .routes { grid-column: 1 / -1; border-top: 1px solid var(--bts-mid); }
+    }
+
+    @media (max-width: 760px) {
+      .bts-main { grid-template-columns: 1fr; }
+      .service-grid { grid-template-columns: repeat(2, 1fr); }
+      .services, .numbers, .routes { border: none; border-top: 1px solid var(--bts-mid); }
+      .bts-footer { flex-direction: column; }
+      .footer-cta { min-width: auto; }
+      .stats-container { grid-template-columns: 1fr; }
+      .hero-inner { padding: 40px 20px 80px 20px; }
+      .stats-float { padding: 0 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .service-grid { grid-template-columns: 1fr; }
+      .hero-heading .h-white, .hero-heading .h-red { font-size: 32px; }
+      .hero-left { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- TOP BAR (BLUE) -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="tel:+27746178136">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 7.18a2 2 0 012-2.18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L9.09 12a16 16 0 006.91 6.91l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+      +27 74 617 8136
+    </a>
+    <a href="mailto:diakiese2006@gmail.com">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      diakiese2006@gmail.com
+    </a>
+    <a href="#">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Crystal Place Stanford, Eloff Extension, Springfield, Johannesburg, 2197, South Africa
+    </a>
+  </div>
+  <div class="topbar-right">
+    <a href="#" class="track-link">Track Your Shipment</a>
+    <span class="sep">|</span>
+    <a href="#" class="login-link">Client Login</a>
+    <div class="social-icons">
+      <a href="#" class="social-link" data-social="Facebook">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      </a>
+      <a href="#" class="social-link" data-social="WhatsApp">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 1.95.52 3.77 1.43 5.34L2 22l4.81-1.41A9.96 9.96 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+      </a>
+      <a href="#" class="social-link" data-social="Email">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- NAV (UPDATED - SAME AS ABOUT PAGE) -->
+<nav>
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰ Menu</button>
+  <a class="logo" href="index.html">
+    <img src="./images/logoNB.png" alt="Berdi Transport Services" class="logo-img" style="height: 52px; width: auto;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%231a3c6e\' rx=\'12\'/%3E%3Ctext x=\'28\' y=\'70\' font-family=\'Barlow Condensed\' font-size=\'58\' font-weight=\'800\' fill=\'%23ffffff\'%3EBT%3C/text%3E%3Ctext x=\'72\' y=\'86\' font-family=\'Barlow Condensed\' font-size=\'28\' fill=\'%23cc1f1f\' font-weight=\'800\'%3ES%3C/text%3E%3C/svg%3E'">
+    <div class="logo-text-wrap">
+      <span class="brand">Berdi Transport Services</span>
+      <span class="sub">Cross Border Logistics • South Africa to DRC</span>
+    </div>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html" class="active">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="services.html" >Services</a>
+    <a href="fleet&operation.html">Fleet &amp; Operations</a>
+    <a href="careers.html">Careers</a>
+    <a href="contact.html">Contact Us</a>
+  </div>
+  <a href="contact.html" class="btn-quote" id="quoteBtn">
+    Request a Quote
+    <svg viewBox="0 0 24 24" fill="none"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </a>
+</nav>
+
+<!-- MOBILE DRAWER (SLIDE FROM LEFT) -->
+<div class="overlay-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">
+      <img src="./images/logoNB.png" alt="Logo">
+      <span>BTS</span>
+    </div>
+    <button class="close-drawer" id="closeDrawerBtn">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="services.html">Services</a>
+    <a href="fleet&operation.html">Fleet & Operations</a>
+    <a href="careers.html">Careers</a>
+    <a href="contact.html">Contact Us</a>
+    <a href="contact.html" class="drawer-quote">Request a Quote →</a>
+  </div>
+  <div class="drawer-footer">
+    <p>📞 +27 74 617 8136</p>
+    <p>✉ diakiese2006@gmail.com</p>
+    <p>© Berdi Transport Services</p>
+  </div>
+</div>
+
+<!-- HERO SECTION (REST OF YOUR ORIGINAL PAGE - UNCHANGED) -->
+<section class="hero fade-up">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1 class="hero-heading">
+        <span class="h-white">Delivering Today.</span>
+        <span class="h-red">Connecting Tomorrow.</span>
+      </h1>
+      <p class="hero-sub">
+        Reliable cross-border transport and logistics solutions<br>
+        connecting South Africa and the DRC with speed,<br>
+        care and commitment.
+      </p>
+      <div class="hero-checks">
+        <div class="hcheck" data-badge="Safe & Secure"><div class="icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div> Safe &amp; Secure</div>
+        <div class="hcheck" data-badge="On Time Delivery"><div class="icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div> On Time Delivery</div>
+        <div class="hcheck" data-badge="Trusted Across Borders"><div class="icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div> Trusted Across Borders</div>
+      </div>
+      <div class="hero-btns">
+        <a href="services.html" class="hbtn-solid">Our Services <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        <a href="#" class="hbtn-outline track-btn"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> Track Your Shipment</a>
+      </div>
+    </div>
+
+    <!-- Map SVG -->
+    <div class="hero-map">
+      <svg viewBox="0 0 200 330" xmlns="http://www.w3.org/2000/svg">
+        <path d="M55,18 L138,12 L172,48 L182,100 L172,162 L158,205 L142,244 L112,272 L78,262 L48,232 L28,182 L22,128 L32,78 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+        <line x1="148" y1="34" x2="132" y2="85" stroke="rgba(204,31,31,.8)" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <line x1="132" y1="85" x2="116" y2="148" stroke="rgba(204,31,31,.8)" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <line x1="116" y1="148" x2="98" y2="208" stroke="rgba(204,31,31,.8)" stroke-width="1.8" stroke-dasharray="5,4"/>
+        <circle cx="148" cy="32" r="7" fill="#cc1f1f"/>
+        <circle cx="148" cy="32" r="13" fill="none" stroke="#cc1f1f" stroke-width="1" opacity="0.4"/>
+        <text x="162" y="28" fill="#fff" font-size="10" font-family="Barlow Condensed,sans-serif" font-weight="700">Johannesburg</text>
+        <circle cx="132" cy="83" r="5" fill="rgba(255,255,255,.9)"/>
+        <circle cx="132" cy="83" r="10" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+        <text x="144" y="87" fill="#fff" font-size="9.5" font-family="Barlow Condensed,sans-serif" font-weight="600">Lubumbashi</text>
+        <circle cx="116" cy="146" r="5" fill="rgba(255,255,255,.9)"/>
+        <circle cx="116" cy="146" r="10" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+        <text x="128" y="150" fill="#fff" font-size="9.5" font-family="Barlow Condensed,sans-serif" font-weight="600">Kolwezi</text>
+        <circle cx="98" cy="206" r="5" fill="rgba(255,255,255,.9)"/>
+        <circle cx="98" cy="206" r="10" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+        <text x="110" y="210" fill="#fff" font-size="9.5" font-family="Barlow Condensed,sans-serif" font-weight="600">Kinshasa</text>
+        <rect x="72" y="248" width="26" height="17" rx="3" fill="#1a3c6e" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+        <line x1="72" y1="265" x2="98" y2="248" stroke="#F7D618" stroke-width="3"/>
+        <line x1="72" y1="267" x2="98" y2="250" stroke="#cc1f1f" stroke-width="1.5"/>
+        <circle cx="78" cy="252" r="3" fill="#F7D618"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- FLOATING STATS BAR -->
+<div class="stats-float fade-up">
+  <div class="stats-container">
+    <div class="stat-card" data-stat="Cross Border Experts">
+      <div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="2" y="6" width="16" height="12" rx="1"/><polygon points="18 10 22 10 22 16 18 16"/><circle cx="6" cy="20" r="2" fill="none"/><circle cx="16" cy="20" r="2" fill="none"/></svg></div>
+      <div class="stext"><div class="sname">Cross Border Experts</div><div class="sdesc">Specialists in South Africa to DRC logistics.</div></div>
+    </div>
+    <div class="stat-card" data-stat="Safe & Secure">
+      <div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M12 3 L20 7 L20 14 C20 18 16 21 12 22 C8 21 4 18 4 14 L4 7 Z"/><polyline points="9 12 11 14 16 9"/></svg></div>
+      <div class="stext"><div class="sname">Safe &amp; Secure</div><div class="sdesc">Your cargo is protected every step of the way.</div></div>
+    </div>
+    <div class="stat-card" data-stat="On Time Delivery">
+      <div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="stext"><div class="sname">On Time Delivery</div><div class="sdesc">We value your time. We deliver on time.</div></div>
+    </div>
+    <div class="stat-card" data-stat="Experienced Team">
+      <div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="stext"><div class="sname">Experienced Team</div><div class="sdesc">Professional team with years of industry experience.</div></div>
+    </div>
+    <div class="stat-card" data-stat="Customer Support">
+      <div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 7.18a2 2 0 012-2.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 12a16 16 0 006.91 6.91l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+      <div class="stext"><div class="sname">Customer Support</div><div class="sdesc">24/7 support for all your logistics needs.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN THREE-COLUMN GRID (REST OF YOUR ORIGINAL CONTENT - UNCHANGED) -->
+<section class="fade-up">
+  <div class="bts-main">
+    <!-- SERVICES -->
+    <div class="services">
+      <p class="section-heading">OUR <span>SERVICES</span></p>
+      <div class="service-grid">
+        <div class="service-card" data-service="Road Freight">
+          <div class="service-img-wrap"><div class="service-img road"><img class="service-img road" src="./images/hero.png" alt=""></div><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div></div>
+          <h3>Road Freight</h3><p>Efficient road transport solutions across South Africa and the DRC.</p>
+          <a href="services.html" class="learn-more">Learn More <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+        </div>
+        <div class="service-card" data-service="Warehousing">
+          <div class="service-img-wrap"><div class="service-img wh"><img  class="service-img wh" src="./images/warehouse.png" alt=""></div><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div></div>
+          <h3>Warehousing</h3><p>Secure warehousing solutions for short and long-term storage.</p>
+          <a href="services.html" class="learn-more">Learn More <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+        </div>
+        <div class="service-card" data-service="Cross Border Logistics">
+          <div class="service-img-wrap"><div class="service-img cross"><img class="service-img cross" src="./images/border.png" alt=""></div><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div></div>
+          <h3>Cross Border Logistics</h3><p>Seamless customs clearance and border management between countries.</p>
+          <a href="services.html" class="learn-more">Learn More <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+        </div>
+        <div class="service-card" data-service="Cargo Handling">
+          <div class="service-img-wrap"><div class="service-img cargo"><img class="service-img cargo" src="./images/cargo.png" alt=""></div><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-8 9c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zM4 5h16v2H4z"/></svg></div></div>
+          <h3>Cargo Handling</h3><p>Professional handling to ensure your cargo arrives safely.</p>
+          <a href="services.html" class="learn-more">Learn More <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUMBERS -->
+    <div class="numbers">
+      <p class="section-heading">BTS <span>BY THE NUMBERS</span></p>
+      <div class="stat-list">
+        <div class="stat" data-stat="Trucks in Fleet"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div><div><div class="stat-val">250<sup>+</sup></div><div class="stat-label">Trucks in Fleet</div></div></div>
+        <div class="stat" data-stat="Years in Business"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div><div><div class="stat-val">15<sup>+</sup></div><div class="stat-label">Years in Business</div></div></div>
+        <div class="stat" data-stat="Deliveries Completed"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg></div><div><div class="stat-val">10,000<sup>+</sup></div><div class="stat-label">Deliveries Completed</div></div></div>
+        <div class="stat" data-stat="Customer Commitment"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div><div><div class="stat-val">100<sup>%</sup></div><div class="stat-label">Customer Commitment</div></div></div>
+      </div>
+    </div>
+
+    <!-- ROUTES -->
+    <div class="routes">
+      <p class="section-heading">OUR <span>ROUTES</span></p>
+      <div class="route-map">
+        <div class="route-country"><span class="flag">🇿🇦</span> South Africa</div>
+        <div class="route-line">
+          <div class="route-stop" data-route="Lubumbashi">Lubumbashi</div>
+          <div class="route-stop" data-route="Kolwezi">Kolwezi</div>
+          <div class="route-stop" data-route="Kinshasa">Kinshasa</div>
+        </div>
+        <div class="route-dest-country"><span class="flag">🇨🇩</span> DR Congo</div>
+      </div>
+      <a href="fleet&operation.html" class="btn-routes">View All Routes <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+    </div>
+  </div>
+
+  <!-- FOOTER STRIP -->
+  <div class="bts-footer">
+    <div class="footer-tagline">
+      <h2>Moving Freight. Connecting People. Building Africa.</h2>
+      <p>Your cargo. Our responsibility. Delivered with care.</p>
+    </div>
+    <div class="footer-cta" id="footerCta">
+      <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"/></svg>
+      <div class="footer-cta-text">
+        <span>Need Help? Call Us 24/7</span>
+        <strong>+27 74 617 8136</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Toast notification function
+  function showToast(message, duration = 3000) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // Page navigation mapping
+  const pages = {
+    'index.html': 'Home',
+    'about.html': 'About Us',
+    'services.html': 'Services',
+    'fleet&operation.html': 'Fleet & Operations',
+    'news.html': 'News',
+    'careers.html': 'Careers',
+    'contact.html': 'Contact Us'
+  };
+
+  // Setup navigation with toast feedback
+  function setupNavigation() {
+    document.querySelectorAll('.nav-links a, .logo, .hbtn-solid, .learn-more, .btn-routes, .track-btn, .login-link, .drawer-nav a, .drawer-quote').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && pages[href]) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast(`📄 Loading ${pages[href]} page...`);
+          setTimeout(() => {
+            window.location.href = href;
+          }, 400);
+        });
+      }
+    });
+  }
+
+  // MOBILE DRAWER LOGIC
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const drawer = document.getElementById('mobileDrawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+  function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('show'); document.body.style.overflow = ''; }
+  if(menuBtn) menuBtn.addEventListener('click', openDrawer);
+  if(closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+  if(backdrop) backdrop.addEventListener('click', closeDrawer);
+
+  // Interactive card handlers
+  function setupInteractions() {
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const statName = card.getAttribute('data-stat');
+        showToast(`📊 ${statName} - Excellence in every delivery!`);
+      });
+    });
+
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (!e.target.closest('.learn-more')) {
+          const serviceName = card.getAttribute('data-service');
+          showToast(`🔧 ${serviceName} - Learn more about this service`);
+        }
+      });
+    });
+
+    document.querySelectorAll('.stat').forEach(stat => {
+      stat.addEventListener('click', () => {
+        const statName = stat.getAttribute('data-stat');
+        showToast(`📈 ${statName} - Track record of success`);
+      });
+    });
+
+    document.querySelectorAll('.route-stop').forEach(stop => {
+      stop.addEventListener('click', () => {
+        const routeName = stop.getAttribute('data-route');
+        showToast(`📍 ${routeName} - Major hub on our cross-border route`);
+      });
+    });
+
+    document.querySelectorAll('.hcheck').forEach(badge => {
+      badge.addEventListener('click', () => {
+        const badgeName = badge.getAttribute('data-badge');
+        showToast(`✨ ${badgeName} - Our commitment to you`);
+      });
+    });
+
+    document.querySelectorAll('.track-btn, .track-link').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('🔍 Track your shipment - Enter your tracking number');
+      });
+    });
+
+    document.querySelector('.login-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('🔐 Client portal - Please enter your credentials');
+    });
+
+    document.getElementById('quoteBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = 'contact.html';
+    });
+
+    document.getElementById('footerCta')?.addEventListener('click', () => {
+      showToast('📞 Call us anytime at +27 74 617 8136 for immediate assistance');
+    });
+
+    document.querySelectorAll('.social-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const platform = link.getAttribute('data-social');
+        showToast(`🔗 Connecting to ${platform}... Follow us for updates!`);
+      });
+    });
+  }
+
+  // Scroll reveal animation
+  function setupScrollReveal() {
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    fadeElements.forEach(el => observer.observe(el));
+    fadeElements.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 100) {
+        el.classList.add('visible');
+      }
+    });
+  }
+
+  // Set active page in navigation
+  function setActivePage() {
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.nav-links a, .drawer-nav a').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href === currentPage) {
+        link.classList.add('active');
+      }
+    });
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    setupNavigation();
+    setupInteractions();
+    setupScrollReveal();
+    setActivePage();
+    
+    setTimeout(() => {
+      showToast('🚛 Welcome to Berdi Transport Services! Reliable logistics from SA to DRC.', 4000);
+    }, 500);
+  });
+</script>
+</body>
+</html>

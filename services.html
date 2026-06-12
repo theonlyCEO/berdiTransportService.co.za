@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Services – Berdi Transport Services | SA to DRC Logistics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bts-red: #cc1f1f;
+      --bts-blue: #1a3c6e;
+      --bts-white: #ffffff;
+      --bts-light: #eef2f7;
+      --bts-mid: #d4dee8;
+      --bts-text: #1a2a44;
+      --bts-muted: #030303;
+      --border: #e0e0e0;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      color: var(--bts-text);
+      background: #fff;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--bts-blue);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 1100;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translateX(0); }
+
+    /* Scroll Animation */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--bts-blue);
+      color: rgba(255,255,255,0.85);
+      font-size: 11.5px;
+      padding: 8px 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-left { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .topbar-left a, .topbar-right a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color .18s;
+    }
+    .topbar-left a:hover, .topbar-right a:hover { color: var(--bts-white); }
+    .topbar-right { display: flex; gap: 18px; align-items: center; }
+    .topbar-right .sep { color: rgba(255,255,255,0.4); }
+    .social-icons { display: flex; gap: 12px; align-items: center; }
+    .social-icons a svg { fill: rgba(255,255,255,0.75); transition: fill 0.2s; }
+    .social-icons a:hover svg { fill: var(--bts-white); }
+
+    /* Mobile Menu Button */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bts-blue);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      z-index: 1001;
+    }
+
+    /* ── NAVBAR (UPDATED TO MATCH ABOUT PAGE) ── */
+    nav {
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 44px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      gap: 20px;
+    }
+    .logo { 
+      display: flex; 
+      align-items: center; 
+      gap: 14px; 
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .logo-img {
+      display: block;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .logo-text-wrap { 
+      display: flex; 
+      flex-direction: column; 
+    }
+    .logo-text-wrap .brand {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: #111;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .logo-text-wrap .sub {
+      font-size: 9.5px;
+      color: #777;
+      letter-spacing: .3px;
+      margin-top: 2px;
+    }
+
+    .nav-links { 
+      display: flex; 
+      align-items: center; 
+      gap: 4px; 
+      margin-left: auto;
+    }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: #111;
+      text-decoration: none;
+      padding: 8px 16px;
+      transition: color .18s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--bts-red); }
+    .nav-links a.active { color: var(--bts-red); border-bottom: 2px solid var(--bts-red); }
+
+    .btn-quote {
+      background: var(--bts-red);
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .18s, transform 0.2s;
+      border-radius: 4px;
+    }
+    .btn-quote:hover { background: #a81818; transform: translateY(-2px); }
+    .btn-quote svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.5; }
+
+    /* BURGER MENU OVERLAY (SLIDE FROM LEFT) */
+    @media (max-width: 950px) {
+      .topbar { padding: 6px 16px; display: none; }
+      .btn-quote { display: none !important; }
+      
+      nav {
+        padding: 10px 20px;
+        gap: 12px;
+      }
+      .mobile-menu-btn {
+        display: block;
+        order: -1;
+        background: transparent;
+        color: var(--bts-blue);
+        border: 2px solid var(--bts-blue);
+        padding: 8px 14px;
+        font-weight: 700;
+      }
+      .mobile-menu-btn:hover {
+        background: var(--bts-blue);
+        color: #fff;
+      }
+      .nav-links {
+        display: none !important;
+      }
+      
+      .mobile-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 280px;
+        height: 100vh;
+        background: #ffffff;
+        z-index: 2000;
+        box-shadow: 4px 0 25px rgba(0,0,0,0.2);
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        display: flex;
+        flex-direction: column;
+        padding: 24px 20px 30px;
+        overflow-y: auto;
+      }
+      .mobile-drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--bts-mid);
+      }
+      .drawer-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .drawer-logo img {
+        width: 42px;
+        height: 42px;
+        border-radius: 6px;
+      }
+      .drawer-logo span {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--bts-blue);
+      }
+      .close-drawer {
+        background: transparent;
+        border: none;
+        font-size: 1.6rem;
+        cursor: pointer;
+        color: var(--bts-blue);
+        line-height: 1;
+        padding: 0 6px;
+      }
+      .drawer-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .drawer-nav a {
+        padding: 12px 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--bts-text);
+        border-bottom: 1px solid var(--bts-mid);
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .drawer-nav a.active {
+        color: var(--bts-red);
+        border-left: 3px solid var(--bts-red);
+        padding-left: 12px;
+        background: rgba(204,31,31,0.05);
+      }
+      .drawer-nav a:hover { color: var(--bts-red); padding-left: 12px; background: rgba(26,60,110,0.03); }
+      .drawer-quote {
+        margin-top: 24px;
+        background: var(--bts-red);
+        text-align: center;
+        padding: 12px;
+        border-radius: 6px;
+        color: white !important;
+        font-weight: 700;
+        display: block;
+        text-decoration: none;
+      }
+      .drawer-footer {
+        margin-top: auto;
+        padding-top: 30px;
+        font-size: 0.7rem;
+        color: var(--bts-muted);
+        text-align: center;
+      }
+      .overlay-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.4);
+        z-index: 1999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s;
+      }
+      .overlay-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+      }
+      .logo-img {
+        width: 46px;
+        height: 46px;
+      }
+      .logo-text-wrap .brand { font-size: 12px; }
+      .logo-text-wrap .sub { font-size: 7.5px; }
+    }
+
+    @media (min-width: 951px) {
+      .mobile-drawer, .overlay-backdrop {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .logo-text-wrap .brand { font-size: 10px; }
+      .logo-text-wrap .sub { font-size: 6.5px; }
+      .logo-img { width: 40px; height: 40px; }
+      nav { padding: 8px 16px; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(100deg, rgba(26,60,110,.92) 45%, rgba(26,60,110,.55) 100%),
+                  url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1600&q=80') center/cover no-repeat;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      padding: 60px 40px;
+    }
+    .hero-content { max-width: 600px; }
+    .hero-content h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .02em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .hero-content p { font-size: 1rem; color: rgba(255,255,255,.85); line-height: 1.6; max-width: 500px; }
+
+    /* ── SERVICE CATEGORIES ── */
+    .service-category {
+      padding: 60px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .category-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .category-header .eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bts-red);
+      margin-bottom: 10px;
+    }
+    .category-header h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--bts-blue);
+      margin-bottom: 12px;
+    }
+    .category-header p {
+      font-size: 0.95rem;
+      color: var(--bts-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    .service-card {
+      background: #fff;
+      border: 1px solid var(--bts-mid);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 35px -12px rgba(26, 60, 110, 0.2);
+      border-color: var(--bts-red);
+    }
+
+    .service-icon-large {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bts-blue) 0%, #2a5a8a 100%);
+    }
+    .service-icon-large svg {
+      width: 70px;
+      height: 70px;
+      fill: #fff;
+      opacity: 0.9;
+    }
+    .service-info {
+      padding: 24px;
+    }
+    .service-info h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--bts-blue);
+      margin-bottom: 12px;
+    }
+    .service-info p {
+      font-size: 0.85rem;
+      color: var(--bts-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .service-features {
+      list-style: none;
+      margin-top: 16px;
+    }
+    .service-features li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--bts-muted);
+      padding: 5px 0;
+    }
+    .service-features li svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--bts-red);
+      flex-shrink: 0;
+    }
+
+    /* Why Choose Us Section */
+    .why-choose-us {
+      background: var(--bts-light);
+      padding: 60px 40px;
+    }
+    .why-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .why-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .why-header .eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bts-red);
+      margin-bottom: 10px;
+    }
+    .why-header h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--bts-blue);
+    }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+    }
+    .why-card {
+      text-align: center;
+      padding: 30px 20px;
+      background: #fff;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .why-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -8px rgba(0,0,0,0.1);
+    }
+    .why-icon {
+      width: 70px;
+      height: 70px;
+      background: rgba(204,31,31,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .why-icon svg {
+      width: 32px;
+      height: 32px;
+      fill: var(--bts-red);
+    }
+    .why-card h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--bts-blue);
+      margin-bottom: 10px;
+    }
+    .why-card p {
+      font-size: 0.8rem;
+      color: var(--bts-muted);
+      line-height: 1.5;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--bts-blue);
+      padding: 50px 40px;
+      text-align: center;
+    }
+    .cta-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .cta-section h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 15px;
+    }
+    .cta-section p {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 25px;
+    }
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bts-red);
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border-radius: 40px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .cta-button:hover {
+      background: #a0182f;
+      transform: translateY(-2px);
+    }
+    .cta-button svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    /* Footer */
+    .footer-strip {
+      background: var(--bts-blue);
+      padding: 30px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-tagline {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .footer-truck svg { width: 80px; fill: rgba(255,255,255,0.15); }
+
+    /* Responsive */
+    @media (max-width: 1000px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .why-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .hero { padding: 40px 20px; }
+      .hero-content h1 { font-size: 2rem; }
+      .service-category { padding: 40px 20px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .why-choose-us { padding: 40px 20px; }
+      .why-grid { grid-template-columns: 1fr; }
+      .cta-section { padding: 40px 20px; }
+      .footer-strip { padding: 20px; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="tel:+27746178136">📞 +27 74 617 8136</a>
+    <a href="mailto:diakiese2006@gmail.com">✉ diakiese2006@gmail.com</a>
+  </div>
+  <div class="topbar-center">Crystal Place Stanford, Eloff Extension, Springfield, Johannesburg, 2197, South Africa</div>
+  <div class="topbar-right">
+    <a href="#" class="track-link">Track Your Shipment</a>
+    <span class="sep">|</span>
+    <a href="#" class="login-link">Client Login</a>
+    <div class="social-icons">
+      <a href="#" class="social-link" data-social="Facebook"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+      <a href="#" class="social-link" data-social="WhatsApp"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 1.95.52 3.77 1.43 5.34L2 22l4.81-1.41A9.96 9.96 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg></a>
+      <a href="#" class="social-link" data-social="Email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR (UPDATED) -->
+<nav>
+  <button class="mobile-menu-btn" id="mobileMenuBtn">☰ Menu</button>
+  <a class="logo" href="index.html">
+    <img src="./images/logoNB.png" alt="Berdi Transport Services" class="logo-img" style="height: 52px; width: auto;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%231a3c6e\' rx=\'12\'/%3E%3Ctext x=\'28\' y=\'70\' font-family=\'Barlow Condensed\' font-size=\'58\' font-weight=\'800\' fill=\'%23ffffff\'%3EBT%3C/text%3E%3Ctext x=\'72\' y=\'86\' font-family=\'Barlow Condensed\' font-size=\'28\' fill=\'%23cc1f1f\' font-weight=\'800\'%3ES%3C/text%3E%3C/svg%3E'">
+    <div class="logo-text-wrap">
+      <span class="brand">Berdi Transport Services</span>
+      <span class="sub">Cross Border Logistics • South Africa to DRC</span>
+    </div>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="services.html" class="active">Services</a>
+    <a href="fleet&operation.html">Fleet &amp; Operations</a>
+    <a href="news.html">News</a>
+    <a href="careers.html">Careers</a>
+    <a href="contact.html">Contact Us</a>
+  </div>
+  <a href="contact.html" class="btn-quote" id="quoteBtn">Request a Quote <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+</nav>
+
+<!-- MOBILE DRAWER (SLIDE FROM LEFT) -->
+<div class="overlay-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">
+      <img src="./images/logoNB.png" alt="Logo">
+      <span>BTS</span>
+    </div>
+    <button class="close-drawer" id="closeDrawerBtn">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="services.html" class="active">Services</a>
+    <a href="fleet&operation.html">Fleet & Operations</a>
+    <a href="careers.html">Careers</a>
+    <a href="contact.html">Contact Us</a>
+    <a href="contact.html" class="drawer-quote">Request a Quote →</a>
+  </div>
+  <div class="drawer-footer">
+    <p>📞 +27 74 617 8136</p>
+    <p>✉ diakiese2006@gmail.com</p>
+    <p>© Berdi Transport Services</p>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero fade-up">
+  <div class="hero-content">
+    <h1>Our Comprehensive Logistics Services</h1>
+    <p>End-to-end logistics solutions tailored to your business needs, connecting South Africa to the DRC with excellence.</p>
+  </div>
+</div>
+
+<!-- CORE SERVICES SECTION -->
+<div class="service-category fade-up">
+  <div class="category-header">
+    <div class="eyebrow">What We Offer</div>
+    <h2>Core Transport & Logistics Services</h2>
+    <p>Professional, reliable, and efficient logistics solutions for businesses of all sizes.</p>
+  </div>
+  <div class="services-grid" id="servicesGrid"></div>
+</div>
+
+<!-- WHY CHOOSE US -->
+<div class="why-choose-us fade-up">
+  <div class="why-container">
+    <div class="why-header">
+      <div class="eyebrow">Why BTS</div>
+      <h2>Why Choose Berdi Transport Services</h2>
+    </div>
+    <div class="why-grid" id="whyGrid"></div>
+  </div>
+</div>
+
+<!-- CTA SECTION -->
+<div class="cta-section fade-up">
+  <div class="cta-container">
+    <h2>Ready to Move Your Cargo?</h2>
+    <p>Get a free quote today and experience the BTS difference - reliable, safe, and on-time delivery.</p>
+    <a href="contact.html" class="cta-button" id="ctaQuoteBtn">Request a Quote <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer-strip">
+  <div class="footer-tagline">Your Trusted Logistics Partner • SA to DRC</div>
+  <div class="footer-truck">
+    <svg viewBox="0 0 160 80" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="24" width="100" height="38" rx="4"/>
+      <rect x="100" y="34" width="48" height="28" rx="3"/>
+      <path d="M100 34 L124 10 L148 10 L148 34Z"/>
+      <circle cx="26" cy="65" r="12"/><circle cx="26" cy="65" r="5"/>
+      <circle cx="120" cy="65" r="12"/><circle cx="120" cy="65" r="5"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // Toast function
+  function showToast(message, duration = 3000) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), duration);
+  }
+
+  // Services Data
+  const services = [
+    { name: "Road Freight", desc: "Efficient and reliable road transport solutions across South Africa and the DRC.", features: ["Full truckload (FTL)", "Less-than-truckload (LTL)", "Express deliveries", "Real-time tracking"], icon: '<path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>' },
+    { name: "Cross Border Logistics", desc: "Seamless cross-border transport management between South Africa and DRC.", features: ["Customs clearance", "Border documentation", "Regulatory compliance", "Multi-country shipping"], icon: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>' },
+    { name: "Warehousing", desc: "Secure storage solutions with advanced inventory management.", features: ["Short & long-term storage", "Inventory tracking", "Pick & pack services", "Climate-controlled options"], icon: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>' },
+    { name: "Cargo Handling", desc: "Professional loading, unloading, and cargo consolidation services.", features: ["Expert loading/unloading", "Cargo consolidation", "Damage prevention", "Special equipment available"], icon: '<path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-8 9c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zM4 5h16v2H4z"/>' },
+    { name: "Customs Clearance", desc: "Expert assistance with customs documentation and regulations.", features: ["Document preparation", "Tariff classification", "Duty calculation", "Compliance consulting"], icon: '<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93C9.33 17.79 7 14.5 7 11V7.18L12 5z"/>' },
+    { name: "Project Logistics", desc: "Specialized transport solutions for large-scale projects.", features: ["Heavy lift transport", "Oversized cargo", "Route surveying", "Project management"], icon: '<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>' }
+  ];
+
+  // Why Choose Us Data
+  const whyItems = [
+    { title: "Experienced Team", desc: "Years of industry expertise in cross-border logistics.", icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>' },
+    { title: "Modern Fleet", desc: "Well-maintained trucks with real-time GPS tracking.", icon: '<path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/>' },
+    { title: "24/7 Support", desc: "Round-the-clock customer service for your peace of mind.", icon: '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 7.18a2 2 0 012-2.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 12a16 16 0 006.91 6.91l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>' },
+    { title: "On-Time Delivery", desc: "Committed to delivering your cargo when promised.", icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' }
+  ];
+
+  // Render Services
+  function renderServices() {
+    const grid = document.getElementById('servicesGrid');
+    grid.innerHTML = services.map(service => `
+      <div class="service-card" data-service="${service.name}">
+        <div class="service-icon-large">
+          <svg viewBox="0 0 24 24">${service.icon}</svg>
+        </div>
+        <div class="service-info">
+          <h3>${service.name}</h3>
+          <p>${service.desc}</p>
+          <ul class="service-features">
+            ${service.features.map(f => `<li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>${f}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const serviceName = card.getAttribute('data-service');
+        showToast(`🔧 ${serviceName} - Learn more about this service. Contact us for details!`);
+      });
+    });
+  }
+
+  // Render Why Choose Us
+  function renderWhy() {
+    const grid = document.getElementById('whyGrid');
+    grid.innerHTML = whyItems.map(item => `
+      <div class="why-card" data-why="${item.title}">
+        <div class="why-icon"><svg viewBox="0 0 24 24">${item.icon}</svg></div>
+        <h4>${item.title}</h4>
+        <p>${item.desc}</p>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.why-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const whyTitle = card.getAttribute('data-why');
+        showToast(`✨ ${whyTitle} - Excellence in every delivery!`);
+      });
+    });
+  }
+
+  // Navigation Setup
+  const pages = {
+    'index.html': 'Home',
+    'about.html': 'About Us',
+    'services.html': 'Services',
+    'fleet&operation.html': 'Fleet & Operations',
+    'news.html': 'News',
+    'careers.html': 'Careers',
+    'contact.html': 'Contact Us'
+  };
+
+  function setupNavigation() {
+    document.querySelectorAll('.nav-links a, .logo, .drawer-nav a, .drawer-quote').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && pages[href]) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast(`📄 Loading ${pages[href]} page...`);
+          setTimeout(() => window.location.href = href, 400);
+        });
+      }
+    });
+  }
+
+  // Interactive Elements
+  function setupInteractions() {
+    document.getElementById('quoteBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = 'contact.html';
+    });
+    document.getElementById('ctaQuoteBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = 'contact.html';
+    });
+    document.querySelectorAll('.track-link, .login-link').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast(btn.classList.contains('track-link') ? '🔍 Track your shipment - Enter your tracking number' : '🔐 Client portal - Please enter your credentials');
+      });
+    });
+    document.querySelectorAll('.social-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast(`🔗 Connecting to ${link.getAttribute('data-social')}... Follow us for updates!`);
+      });
+    });
+  }
+
+  // MOBILE DRAWER LOGIC
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const drawer = document.getElementById('mobileDrawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+  function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('show'); document.body.style.overflow = ''; }
+  if(menuBtn) menuBtn.addEventListener('click', openDrawer);
+  if(closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+  if(backdrop) backdrop.addEventListener('click', closeDrawer);
+
+  // Scroll Reveal
+  function setupScrollReveal() {
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => entry.isIntersecting && entry.target.classList.add('visible'));
+    }, { threshold: 0.1 });
+    fadeElements.forEach(el => observer.observe(el));
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    renderServices();
+    renderWhy();
+    setupNavigation();
+    setupInteractions();
+    setupScrollReveal();
+    setTimeout(() => showToast('🚛 Welcome to BTS Services! Explore our comprehensive logistics solutions.', 4000), 500);
+  });
+</script>
+</body>
+</html>
